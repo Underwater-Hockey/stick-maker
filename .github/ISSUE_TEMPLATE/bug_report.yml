@@ -1,0 +1,43 @@
+name: Bug report
+description: Something in the designer, the rules check or the exported file is broken.
+labels: ["bug", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: Search open and closed issues first. One bug per issue.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Pick the Long flicker preset
+        2. Set Hook depth to 30 mm
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: design
+    attributes:
+      label: Design code
+      description: Use "Copy design code" in the app and paste it here.
+      render: json
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where
+      multiple: true
+      options: [Desktop browser, Phone or tablet browser, Claude artifact, Slicer or printer]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit
+      description: "`git rev-parse --short HEAD`, if you run it locally."

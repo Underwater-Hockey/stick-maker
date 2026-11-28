@@ -1,0 +1,31 @@
+name: Stick feel
+description: A shape or parameter does not match real underwater hockey sticks, or a printed stick plays wrong.
+labels: ["stick feel", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: Players and stick makers know things code reviews miss. Tell us what real sticks are like.
+  - type: textarea
+    id: real
+    attributes:
+      label: What real sticks do
+      description: Measurements, rule numbers (CMAS) or photos are welcome but not required.
+    validations:
+      required: true
+  - type: textarea
+    id: app
+    attributes:
+      label: What the designer does instead
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options: [Handle and grip, Blade, Hook and curl, Edges and bevel, Weight and buoyancy, Rules check, Printing, Other]
+  - type: input
+    id: experience
+    attributes:
+      label: Your underwater hockey experience (optional)
+      placeholder: e.g. 8 years, club player, makes own sticks

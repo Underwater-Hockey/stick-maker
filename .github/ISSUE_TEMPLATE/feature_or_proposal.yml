@@ -1,0 +1,29 @@
+name: Feature or proposal
+description: A new feature, or a bigger change that needs discussion first (see GOVERNANCE.md).
+labels: ["enhancement", "needs triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is missing or not working today? Describe the problem before the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Proposal
+      description: What should change?
+    validations:
+      required: true
+  - type: textarea
+    id: affects
+    attributes:
+      label: What it affects
+      description: Parameters, rules, export formats, dependencies it touches.
+  - type: checkboxes
+    id: proposal
+    attributes:
+      label: Proposal process
+      options:
+        - label: This changes the rules model, adds a dependency or export format, or changes the process, so it needs a comment period (GOVERNANCE.md)

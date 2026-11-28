@@ -11,12 +11,15 @@ Octopush Stick Lab: a parametric underwater hockey stick designer that runs in t
 
 ## Run it
 
-It is a single static file with no build step. Open `index.html` in a browser, or serve the folder:
+It is a static page plus one JavaScript module, with no build step. Serve the folder and open it
+(module imports do not load from `file://`):
 
 ```sh
 python3 -m http.server 8000
 # then open http://localhost:8000
 ```
+
+Run the tests with `node --test` (Node 20 or newer).
 
 To host it, turn on GitHub Pages for the `main` branch (Settings → Pages → Deploy from a branch → `/ (root)`).
 
@@ -50,3 +53,14 @@ The full table of ranges and defaults is in the app under **Parameter guide**.
 ## Export coordinates
 
 STL units are millimetres. The heel is at x = 0, the tip points along +x, z is up, and the bottom of the stick sits on z = 0, ready to print flat.
+
+## Contributing
+
+Players, stick makers and developers are all welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
+Coding agents follow [AGENTS.md](AGENTS.md). Bigger changes go through the proposal process in
+[GOVERNANCE.md](GOVERNANCE.md), and the plan is in [ROADMAP.md](ROADMAP.md).
+
+## License
+
+stick-maker is licensed under the [Apache License 2.0](LICENSE). Third-party notices are in
+[NOTICE](NOTICE).
