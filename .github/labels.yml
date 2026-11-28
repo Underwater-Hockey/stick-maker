@@ -1,0 +1,19 @@
+# Issue and PR labels. Apply with: Scripts/sync_labels.sh (needs the gh CLI, run by a maintainer).
+- {name: bug,              color: d73a4a, description: "Something is broken"}
+- {name: enhancement,      color: a2eeef, description: "New feature or improvement"}
+- {name: stick feel,       color: 1d76db, description: "Faithfulness to real sticks and how they play"}
+- {name: proposal,         color: 5319e7, description: "Needs a comment period before work starts (GOVERNANCE.md)"}
+- {name: needs triage,     color: fbca04, description: "Not yet reviewed by a maintainer"}
+- {name: good first issue, color: 7057ff, description: "Scoped for a first contribution"}
+- {name: help wanted,      color: 008672, description: "Maintainers would welcome a PR"}
+- {name: claimed,          color: c2e0c6, description: "Someone has a live claim on this"}
+- {name: needs a printer,  color: bfd4f2, description: "Needs a test print to verify"}
+- {name: area/geometry,    color: 0e8a16, description: "Stick shape, mesh, parameters"}
+- {name: area/rules,       color: 0e8a16, description: "CMAS and league rule checks"}
+- {name: area/export,      color: 0e8a16, description: "STL, design files, printing"}
+- {name: area/ui,          color: 0e8a16, description: "Controls, 3D preview, layout, mobile"}
+- {name: area/tooling,     color: 0e8a16, description: "Tests, scripts, CI"}
+- {name: area/docs,        color: 0e8a16, description: "Documentation"}
+- {name: agent-authored,   color: ededed, description: "Opened with a coding agent"}
+- {name: duplicate,        color: cfd3d7, description: "Already reported or fixed"}
+- {name: wontfix,          color: ffffff, description: "Will not be worked on"}

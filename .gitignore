@@ -1,0 +1,14 @@
+# Scratch notes for people and agents (see AGENTS.md)
+plan/
+
+# Agent and editor state
+.claude/settings.local.json
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Exports
+*.stl
+*.zip
+node_modules/
