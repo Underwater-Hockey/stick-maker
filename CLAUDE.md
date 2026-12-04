@@ -7,7 +7,15 @@ architecture reference for the codebase.
 
 ## Overview
 
-A static page (`index.html`) plus one pure module (`src/stick.js`). No build, no package install.
+A static page (`index.html`) plus plain JavaScript modules. No build, no package install.
+
+| Folder | Runs in | What it holds |
+| --- | --- | --- |
+| `src/model/` | Node and browser | Pure model: limits, parameters, geometry, rules, weight, export |
+| `src/stick.js` | Node and browser | Public entry point; re-exports `src/model/` |
+| `src/app/` | Browser | `main.js` state and render loop, `controls.js`, `scene.js`, `readouts.js`, `files.js`, `styles.css` |
+
+Dependencies point one way: `src/app/` imports `src/stick.js`, never the reverse.
 three.js 0.160.0 and its `OrbitControls` load from jsDelivr through an import map; fonts load from
 Google Fonts. Serve the folder over HTTP to run it (module imports do not work from `file://`).
 
@@ -16,9 +24,12 @@ Google Fonts. Serve the folder over HTTP to run it (module imports do not work f
 1. State `S` is a flat object of parameter values keyed by `P[].k`. It is saved to `localStorage`
    (`stick-lab-design`) and restored through `sanitize`, which clamps numbers to each range and
    accepts only known options.
+   `main.js` owns `S`; the other app modules get it as an argument and report changes through
+   callbacks.
 2. Any change calls `changed()`, which schedules `render()` on the next animation frame.
-3. `render()` calls `buildStick(S)` → `measure()` → `evaluate()` and `weight()`, then updates the
-   mesh, puck, rules box, palm zone, scorecard and stats.
+3. `render()` calls `buildStick(S)` → `measure()` → `evaluate()` and `weight()`, then hands the
+   results to `scene.update` (mesh, puck, rules box, palm zone), `renderScore`, `controls.flag` and
+   `renderStats`.
 
 ## Geometry (`buildStick`)
 
@@ -38,7 +49,10 @@ Google Fonts. Serve the folder over HTTP to run it (module imports do not work f
 
 ## Rules (`evaluate`)
 
-CMAS International Rules for Underwater Hockey, 12th edition, Volume 1, rule 3.3.9:
+CMAS International Rules for Underwater Hockey, 12th edition, Volume 1, rule 3.3.9. The numbers live
+once in `LIMITS` (`src/model/limits.js`); thresholds the rules do not state are in `GUIDANCE`.
+Each result is `{ id, st, name, val, flags }`: `flags` lists the parameter keys to highlight and is
+empty when the rule passes. The page colours the rules box from results whose id starts `box-`.
 
 | Check | How it is measured |
 | --- | --- |
@@ -59,11 +73,12 @@ Effective density above 1.0 g/cm³ means the stick sinks in a pool.
 ## Export
 
 `stlBinary` writes a binary STL in mm with the stick moved to sit on z = 0. `zip` writes a stored
-(uncompressed) zip with CRC-32. The page saves `<name>.zip` holding the STL, the design JSON and a
-README. Inside a Claude artifact it saves through the `downloads` capability; on a normal page it
+(uncompressed) zip with CRC-32. `designZip` builds the `<name>.zip` the page saves: the STL, the
+design JSON and the `readme` text. All of this is in `src/model/export.js`; `src/app/files.js` only
+saves bytes. Inside a Claude artifact it saves through the `downloads` capability; on a normal page it
 uses a blob link.
 
-## Scene (`index.html`)
+## Scene (`src/app/scene.js`)
 
 three.js renders with the stick frame rotated −90° about X (stick z → scene y). The pool floor is a
-generated 25 mm tile texture. Colours come from CSS tokens so the scene follows light and dark mode.
+generated 25 mm tile texture. The rules box and puck are sized from `LIMITS` and `PUCK`. Colours come from CSS tokens so the scene follows light and dark mode.

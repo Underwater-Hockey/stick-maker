@@ -2,7 +2,7 @@
 // They assert relations (legal or not, closed mesh, mirrored) rather than exact numbers we chose.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { P, DEFAULTS, PRESETS, MATERIALS, sanitize, buildStick, measure, evaluate, weight, stlBinary, zip, crc32 } from "../src/stick.js";
+import { P, DEFAULTS, PRESETS, MATERIALS, LIMITS, sanitize, buildStick, measure, evaluate, weight, stlBinary, zip, crc32, isBoxRule, readme, designZip } from "../src/stick.js";
 
 const design = (over = {}) => sanitize({ ...DEFAULTS, ...over });
 const rules = (s) => { const g = buildStick(s); return evaluate(s, measure(g)); };
@@ -113,4 +113,48 @@ test("zip has one entry per file with matching CRCs", () => {
   assert.equal(dv.getUint32(0, true), 0x04034b50);
   assert.equal(dv.getUint32(14, true), crc32(new TextEncoder().encode("hello")));
   assert.equal(crc32(new TextEncoder().encode("123456789")), 0xcbf43926);
+});
+
+const flagged = (s) => new Set(rules(s).flatMap(r => r.flags));
+
+test("rule results flag exactly the parameter whose limit was broken", () => {
+  assert.deepEqual([...flagged(design())], []);
+  assert.deepEqual([...flagged(design({ length: 380 }))], ["length"]);
+  assert.deepEqual([...flagged(design({ heel: 30 }))], ["heel"]);
+  assert.deepEqual([...flagged(design({ tipR: 6 }))], ["tipR"]);
+  assert.deepEqual([...flagged(design({ heelR: 6 }))], ["heelR"]);
+  assert.deepEqual([...flagged(design({ hook: 45 }))], ["hook"]);
+  assert.deepEqual([...flagged(design({ edgeR: 1.5 }))], ["edgeR"]); // a warning still points at the input
+  for (const r of rules(design({ length: 380, hook: 45 }))) if (r.st === "ok") assert.deepEqual(r.flags, [], r.id);
+});
+
+test("rule ids are unique and the three box checks are found by id, not position", () => {
+  const R = rules(design());
+  assert.equal(new Set(R.map(r => r.id)).size, R.length);
+  assert.equal(R.filter(isBoxRule).length, 3);
+  assert.ok(rules(design({ length: 380 })).some(r => isBoxRule(r) && r.st === "bad"));
+  assert.ok(!rules(design({ heel: 30 })).some(r => isBoxRule(r) && r.st === "bad"));
+});
+
+test("limits come from LIMITS: at the limit passes, past it fails", () => {
+  const heelOk = (h) => !failing(design({ heel: h })).some(n => n.includes("Heel"));
+  assert.ok(heelOk(LIMITS.heelOverhang) && !heelOk(LIMITS.heelOverhang + 1));
+  const cornerOk = (r) => !failing(design({ tipR: r })).some(n => n.includes("corner radius"));
+  assert.ok(cornerOk(LIMITS.cornerRadius) && !cornerOk(LIMITS.cornerRadius - 0.5));
+});
+
+test("parameter rule tags quote the same limits the rules check", () => {
+  const tag = (k) => P.find(p => p.k === k).rule;
+  assert.ok(tag("length").includes(String(LIMITS.boxLength)));
+  assert.ok(tag("heel").includes(String(LIMITS.heelOverhang)));
+  assert.ok(tag("tipR").includes(String(LIMITS.cornerRadius)) && tag("heelR").includes(String(LIMITS.cornerRadius)));
+  assert.ok(tag("hook").includes(String(LIMITS.puckEnclosure)));
+});
+
+test("export README lists every parameter and every rule, and the zip holds STL, JSON and README", () => {
+  const s = design(), g = buildStick(s), m = measure(g), text = readme(s, m);
+  for (const p of P) assert.ok(text.includes(p.label + ":"), p.k);
+  for (const r of evaluate(s, m)) assert.ok(text.includes(r.name), r.id);
+  const z = designZip(s, g, m), dv = new DataView(z.buffer);
+  assert.equal(dv.getUint16(z.length - 22 + 10, true), 3);
 });
