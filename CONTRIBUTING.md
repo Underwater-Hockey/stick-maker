@@ -25,7 +25,7 @@ local server). There is no build step and no package install.
 
 1. Fork the repository and clone your fork.
 2. Run `python3 -m http.server 8000` in the repository and open http://localhost:8000. The page
-   loads `src/stick.js` as a module, so it needs a server; opening the file directly will not work.
+   loads its code as JavaScript modules, so it needs a server; opening the file directly will not work.
 3. Run the tests with `node --test`.
 
 ## Finding your way around
@@ -33,9 +33,11 @@ local server). There is no build step and no package install.
 - [README.md](README.md): what the designer does and how to run it.
 - [CLAUDE.md](CLAUDE.md): architecture notes for the code. Despite the name it is for everyone.
 - [ROADMAP.md](ROADMAP.md): where the project is going.
-- `src/stick.js`: the parameters, geometry, rules, weight and export. Pure JavaScript with no DOM.
-- `index.html`: the page, the controls and the three.js preview.
-- `tests/`: Node tests for `src/stick.js`.
+- `src/model/`: the parameters, rule limits, geometry, rules, weight and export. Pure JavaScript
+  with no DOM. `src/stick.js` re-exports it.
+- `src/app/`: the controls, the three.js preview, the scorecard, file saving and the styles.
+- `index.html`: the page markup.
+- `tests/`: Node tests for the model.
 
 ## Working on an issue
 

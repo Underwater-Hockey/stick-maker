@@ -9,8 +9,8 @@ on every pull request (.github/workflows/ci.yml). It checks only tracked files.
 Checks:
   1. No secrets files are tracked (.env, keys, certificates, ...).
   2. No exported STLs, zips or other large files are tracked.
-  3. Every CDN URL in index.html names an exact version.
-  4. src/stick.js stays pure: no document, window or three.js.
+  3. Every CDN URL in a tracked HTML or JavaScript file names an exact version.
+  4. The model stays pure: src/stick.js and every file in src/model/ use no document, window or three.js.
   5. CLAUDE.md imports AGENTS.md, so every agent reads the same rules.
 """
 import os
@@ -48,21 +48,26 @@ def main():
         if os.path.isfile(f) and os.path.getsize(f) > MAX_PLAIN_BYTES:
             problems.append(f"{f}: {os.path.getsize(f) // 1024} KiB file; keep the repo small")
 
-    if os.path.isfile("index.html"):
-        with open("index.html", encoding="utf-8") as fh:
+    for f in files:
+        if not f.endswith((".html", ".js", ".mjs")) or not os.path.isfile(f):
+            continue
+        with open(f, encoding="utf-8") as fh:
             for n, line in enumerate(fh, 1):
                 for m in CDN_URL.finditer(line):
                     if not EXACT.match(m.group(1)):
-                        problems.append(f"index.html:{n}: CDN URL without an exact version: {m.group(0)}")
+                        problems.append(f"{f}:{n}: CDN URL without an exact version: {m.group(0)}")
 
-    if os.path.isfile("src/stick.js"):
-        with open("src/stick.js", encoding="utf-8") as fh:
+    model = [f for f in files if f == "src/stick.js" or (f.startswith("src/model/") and f.endswith(".js"))]
+    if "src/stick.js" not in model:
+        problems.append("src/stick.js: missing")
+    for f in model:
+        if not os.path.isfile(f):
+            continue
+        with open(f, encoding="utf-8") as fh:
             for n, line in enumerate(fh, 1):
                 code = line.split("//", 1)[0]
                 if IMPURE.search(code):
-                    problems.append(f"src/stick.js:{n}: must stay pure (no DOM or three.js)")
-    else:
-        problems.append("src/stick.js: missing")
+                    problems.append(f"{f}:{n}: must stay pure (no DOM or three.js)")
 
     if os.path.isfile("CLAUDE.md"):
         with open("CLAUDE.md", encoding="utf-8") as fh:

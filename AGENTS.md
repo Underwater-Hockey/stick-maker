@@ -42,8 +42,8 @@ you depart from a SHOULD, say so and why in the PR.
 10. Verify, don't guess. Before you use a three.js API, open its definition for the pinned version
     (0.160.0) and use it exactly as defined. Remembered signatures from other versions are often
     wrong.
-11. Keep `src/stick.js` pure: no DOM, no `window`, no three.js, so it runs in Node for the tests.
-    Rendering and UI belong in `index.html`.
+11. Keep the model (`src/stick.js` and `src/model/`) pure: no DOM, no `window`, no three.js, so it
+    runs in Node for the tests. Rendering and UI belong in `src/app/` and `index.html`.
 12. Every CDN URL MUST name an exact version. A new library, CDN host or build step needs an accepted
     proposal.
 13. You SHOULD NOT present unsupported, partial or placeholder behaviour as working, in the app or
@@ -77,7 +77,7 @@ you depart from a SHOULD, say so and why in the PR.
 22. A test SHOULD guard a behaviour that a plausible change could break. Tests SHOULD assert
     relations ("fails above 350 mm", "mesh is closed", "left mirrors right") rather than exact
     values we chose.
-23. A bug fix in `src/stick.js` SHOULD add a test that fails without it. For UI or rendering
+23. A bug fix in the model SHOULD add a test that fails without it. For UI or rendering
     changes, say how you checked it (browser, screenshot) or that you could not.
 24. You MUST NOT delete, weaken or skip a test to make a check pass.
 
@@ -103,10 +103,18 @@ designer: a three.js preview, CMAS rule checks, weight and buoyancy estimates, a
 
 ### Layout
 
-- `index.html`: the page, styles, controls, three.js scene and file saving.
-- `src/stick.js`: parameter definitions (`P`), presets, `sanitize`, `buildStick` (mesh),
-  `measure`, `evaluate` (rules), `weight`, `stlBinary`, `zip`.
-- `tests/stick.test.mjs`: Node tests for `src/stick.js`.
+- `index.html`: the page markup only. It links `src/app/styles.css` and loads `src/app/main.js`.
+- `src/stick.js`: the model's public entry point. It only re-exports `src/model/`.
+- `src/model/` (pure, tested in Node):
+  - `limits.js`: CMAS limits (`LIMITS`), warning thresholds (`GUIDANCE`), puck size (`PUCK`).
+  - `params.js`: parameter definitions (`P`), materials, presets, `sanitize`.
+  - `geometry.js`: `buildStick` (mesh) and `measure`.
+  - `rules.js`: `evaluate`, `puckEnclosure`.
+  - `weight.js`: `weight`.
+  - `export.js`: `stlBinary`, `zip`, `readme`, `designZip`.
+- `src/app/` (browser only): `main.js` (state and render loop), `controls.js`, `scene.js`
+  (three.js), `readouts.js` (scorecard and stats), `files.js` (saving), `styles.css`.
+- `tests/stick.test.mjs`: Node tests for the model.
 - `Scripts/check_repo.py`: repository hygiene. `Scripts/sync_labels.sh`: labels from
   `.github/labels.yml` (maintainers).
 - `CLAUDE.md`: architecture notes. Update it in the same PR when you change behaviour it describes.
@@ -129,4 +137,7 @@ CI runs the first two on every PR.
 - Each parameter is one entry in `P` with a key, group, label, unit, range, default and a plain
   description. Rule-limited parameters carry a short `rule` tag. The UI and the parameter guide are
   generated from `P`, so a new parameter needs no extra UI code.
-- Rule limits live in `evaluate`. Keep them in one place and cite the CMAS rule in a comment.
+- Rule limits live in `LIMITS` in `src/model/limits.js`, with the CMAS rule cited in a comment.
+  `evaluate`, the parameter rule tags and the scene read them from there; do not repeat the numbers.
+- Each `evaluate` result has an `id` and the parameter keys it `flags`. The page finds rules and
+  highlights inputs from those, so a new rule needs no page code.
