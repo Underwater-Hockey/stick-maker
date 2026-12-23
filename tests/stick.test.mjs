@@ -158,3 +158,39 @@ test("export README lists every parameter and every rule, and the zip holds STL,
   const z = designZip(s, g, m), dv = new DataView(z.buffer);
   assert.equal(dv.getUint16(z.length - 22 + 10, true), 3);
 });
+
+test("top surface stays above bottom surface on wide, thin, beveled blades", () => {
+  const cases = [
+    design({ bladeW: 90, tipW: 85, bladeT: 10, tipT: 6, bevel: 12, scoop: 0, edgeR: 2, hook: 0 }),
+    design({ bladeW: 80, tipW: 70, bladeT: 8, tipT: 4, bevel: 10, scoop: 8, edgeR: 2 }),
+    design({ bladeW: 110, tipW: 110, bladeT: 6, tipT: 4, bevel: 15, scoop: 8, edgeR: 0.5 }),
+  ];
+  const ring = 32;
+  for (const s of cases) {
+    const g = buildStick(s), p = g.pos, I = g.idx;
+    const stations = (p.length / 3 - 2) / ring;
+    for (let i = 1; i < stations - 1; i++) {
+      for (let j = 0; j < ring / 2; j++) {
+        const topZ = p[(i * ring + j) * 3 + 2];
+        const botZ = p[(i * ring + (ring - 1 - j)) * 3 + 2];
+        assert.ok(topZ >= botZ, `station ${i} vertex ${j}: top ${topZ} below bottom ${botZ}`);
+      }
+    }
+    const L = s.length, xg = s.heel + s.grip, xs = xg + (s.hookStart / 100) * Math.max(1, L - xg);
+    const dy = (L > xs && s.hook > 0) ? g.side * s.hook * 2 / (L - xs) : 0;
+    const th = Math.atan(dy), cs = Math.cos(th), sn = Math.sin(th);
+    for (let t = I.length - ring * 3; t < I.length; t += 3) {
+      const [a, b, c] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3];
+      const ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2];
+      const vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz;
+      assert.ok(nx * cs + ny * sn >= -1e-6, `tip cap triangle ${(t - (I.length - ring * 3)) / 3} faces inward`);
+    }
+    let signedVol = 0;
+    for (let t = 0; t < I.length; t += 3) {
+      const [a, b, c] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3];
+      signedVol += p[a] * (p[b + 1] * p[c + 2] - p[b + 2] * p[c + 1]) - p[a + 1] * (p[b] * p[c + 2] - p[b + 2] * p[c]) + p[a + 2] * (p[b] * p[c + 1] - p[b + 1] * p[c]);
+    }
+    assert.ok(signedVol > 0);
+  }
+});

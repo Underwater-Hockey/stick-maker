@@ -55,14 +55,15 @@ export function buildStick(s) {
         const ang = (c * 90 + (j / (K - 1)) * 90) * Math.PI / 180;
         let py = cx[c] + r * Math.cos(ang), pz = cz[c] + r * Math.sin(ang);
         const ny = Math.min(1, Math.abs(py) / a);
+        const botLift = Math.min(scoopE * (1 - ny * ny) + gr * Math.pow(1 - ny * ny, 0.5), b * 1.1);
         if (pz > 0) {
           const w = pz / b;
-          pz -= bevT * Math.max(0, Math.abs(py) - 0.25 * a) * w;
+          const bevDrop = Math.min(bevT * Math.max(0, Math.abs(py) - 0.25 * a), Math.min(0.9 * b, Math.max(0, 1.8 * b - botLift)));
+          pz -= bevDrop * w;
           pz += knob * (1 - ny * ny) * w;
         } else {
           const w = -pz / b;
-          pz += scoopE * (1 - ny * ny) * w;
-          pz += gr * Math.pow(1 - ny * ny, 0.5) * w;
+          pz += botLift * w;
         }
         pos.push(x - py * sn, yc + py * cs, zc + pz);
       }
