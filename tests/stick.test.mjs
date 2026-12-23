@@ -176,6 +176,16 @@ test("top surface stays above bottom surface on wide, thin, beveled blades", () 
         assert.ok(topZ >= botZ, `station ${i} vertex ${j}: top ${topZ} below bottom ${botZ}`);
       }
     }
+    const L = s.length, xg = s.heel + s.grip, xs = xg + (s.hookStart / 100) * Math.max(1, L - xg);
+    const dy = (L > xs && s.hook > 0) ? g.side * s.hook * 2 / (L - xs) : 0;
+    const th = Math.atan(dy), cs = Math.cos(th), sn = Math.sin(th);
+    for (let t = I.length - ring * 3; t < I.length; t += 3) {
+      const [a, b, c] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3];
+      const ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2];
+      const vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz;
+      assert.ok(nx * cs + ny * sn >= -1e-6, `tip cap triangle ${(t - (I.length - ring * 3)) / 3} faces inward`);
+    }
     let signedVol = 0;
     for (let t = 0; t < I.length; t += 3) {
       const [a, b, c] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3];

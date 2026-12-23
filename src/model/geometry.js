@@ -58,7 +58,7 @@ export function buildStick(s) {
         const botLift = Math.min(scoopE * (1 - ny * ny) + gr * Math.pow(1 - ny * ny, 0.5), b * 1.1);
         if (pz > 0) {
           const w = pz / b;
-          const bevDrop = Math.min(bevT * Math.max(0, Math.abs(py) - 0.25 * a), Math.max(0, 1.8 * b - botLift));
+          const bevDrop = Math.min(bevT * Math.max(0, Math.abs(py) - 0.25 * a), Math.min(0.9 * b, Math.max(0, 1.8 * b - botLift)));
           pz -= bevDrop * w;
           pz += knob * (1 - ny * ny) * w;
         } else {
